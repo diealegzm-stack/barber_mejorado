@@ -1,0 +1,931 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BARBER | Barbería Urbana</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --gold: #E5A835;
+            --gold-hover: #F5B945;
+            --black: #0A0A0A;
+            --dark-gray: #1A1A1A;
+            --medium-gray: #2A2A2A;
+            --light-gray: #888888;
+            --white: #FFFFFF;
+            --green-wa: #25D366;
+            --transition: all 0.3s ease;
+        }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: var(--black);
+            color: var(--white);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+        header {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            z-index: 1000;
+            padding: 1rem 1.5rem;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.9), transparent);
+            transition: var(--transition);
+        }
+        header.scrolled {
+            background: rgba(10,10,10,0.97);
+            backdrop-filter: blur(10px);
+            padding: 0.75rem 1.5rem;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.5);
+        }
+        nav {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .logo {
+            font-family: 'Oswald', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 700;
+            letter-spacing: 3px;
+            color: var(--white);
+            text-decoration: none;
+        }
+        .logo span { color: var(--gold); }
+        .nav-links { display: none; list-style: none; gap: 2rem; }
+        .nav-links a {
+            color: var(--white);
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 500;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            transition: var(--transition);
+            position: relative;
+        }
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px; left: 0;
+            width: 0; height: 2px;
+            background: var(--gold);
+            transition: var(--transition);
+        }
+        .nav-links a:hover { color: var(--gold); }
+        .nav-links a:hover::after { width: 100%; }
+        .lang-switch { display: flex; gap: 0.5rem; font-size: 0.85rem; }
+        .lang-switch a {
+            color: var(--light-gray);
+            text-decoration: none;
+            transition: var(--transition);
+            padding: 2px 6px;
+        }
+        .lang-switch a.active, .lang-switch a:hover { color: var(--gold); }
+        .menu-toggle {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            cursor: pointer;
+            padding: 10px;
+            z-index: 1001;
+        }
+        .menu-toggle span {
+            width: 25px; height: 2px;
+            background: var(--white);
+            transition: var(--transition);
+            display: block;
+        }
+        .menu-toggle.active span:nth-child(1) { transform: rotate(45deg) translate(5px, 5px); }
+        .menu-toggle.active span:nth-child(2) { opacity: 0; }
+        .menu-toggle.active span:nth-child(3) { transform: rotate(-45deg) translate(5px, -5px); }
+        .mobile-menu {
+            position: fixed;
+            top: 0; right: -100%;
+            width: 100%; height: 100vh;
+            background: var(--black);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 2.5rem;
+            transition: right 0.4s cubic-bezier(0.77,0,0.175,1);
+            z-index: 999;
+        }
+        .mobile-menu.active { right: 0; }
+        .mobile-menu a {
+            font-family: 'Oswald', sans-serif;
+            font-size: 2rem;
+            color: var(--white);
+            text-decoration: none;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            transition: var(--transition);
+        }
+        .mobile-menu a:hover { color: var(--gold); }
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            padding: 2rem;
+            overflow: hidden;
+        }
+        .hero-bg {
+            position: absolute; inset: 0;
+            background:
+                linear-gradient(135deg, rgba(0,0,0,0.88) 0%, rgba(0,0,0,0.55) 100%),
+                url('https://images.unsplash.com/photo-1585747860715-2ba37e788b70?w=1920&q=80') center/cover no-repeat;
+            z-index: -1;
+        }
+        .hero-content { text-align: center; max-width: 650px; }
+        .hero-logo {
+            font-family: 'Oswald', sans-serif;
+            font-size: 4rem;
+            font-weight: 700;
+            letter-spacing: 8px;
+            margin-bottom: 2rem;
+            text-shadow: 2px 2px 20px rgba(0,0,0,0.5);
+        }
+        .hero-logo span { color: var(--gold); }
+        .hero-taglines { margin-bottom: 2.5rem; }
+        .hero-taglines p {
+            font-family: 'Oswald', sans-serif;
+            font-size: 1.3rem;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            margin: 0.5rem 0;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeInUp 0.6s ease forwards;
+        }
+        .hero-taglines p:nth-child(1) { animation-delay: 0.3s; }
+        .hero-taglines p:nth-child(2) { animation-delay: 0.5s; }
+        .hero-taglines p:nth-child(3) { animation-delay: 0.7s; }
+        @keyframes fadeInUp { to { opacity: 1; transform: translateY(0); } }
+        .cta-button {
+            display: inline-block;
+            padding: 1rem 2.5rem;
+            background: var(--gold);
+            color: var(--black);
+            font-family: 'Oswald', sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            text-decoration: none;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: 0 4px 20px rgba(229,168,53,0.3);
+        }
+        .cta-button:hover {
+            background: var(--gold-hover);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 30px rgba(229,168,53,0.45);
+        }
+        .services { padding: 5rem 1.5rem; background: var(--dark-gray); }
+        .section-title {
+            font-family: 'Oswald', sans-serif;
+            font-size: 2rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-bottom: 3rem;
+            text-align: center;
+            position: relative;
+        }
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -12px; left: 50%;
+            transform: translateX(-50%);
+            width: 60px; height: 3px;
+            background: var(--gold);
+        }
+        .services-grid { max-width: 800px; margin: 0 auto; display: flex; flex-direction: column; gap: 1rem; }
+        .service-card {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.2rem 1.5rem;
+            background: var(--medium-gray);
+            border-radius: 12px;
+            border-left: 3px solid var(--gold);
+            transition: var(--transition);
+        }
+        .service-card:hover { transform: translateX(8px); background: #333; box-shadow: 0 4px 20px rgba(0,0,0,0.3); }
+        .service-info { display: flex; align-items: center; gap: 1rem; }
+        .service-icon {
+            width: 42px; height: 42px;
+            background: var(--gold);
+            border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.2rem; flex-shrink: 0;
+        }
+        .service-name { font-family: 'Oswald', sans-serif; font-size: 1rem; letter-spacing: 1px; text-transform: uppercase; }
+        .service-details { text-align: right; }
+        .service-price { font-family: 'Oswald', sans-serif; font-size: 1.3rem; color: var(--gold); }
+        .service-time { font-size: 0.8rem; color: var(--light-gray); }
+        .gallery { padding: 5rem 1.5rem; background: var(--black); }
+        .gallery-grid { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; }
+        .gallery-item { position: relative; border-radius: 12px; overflow: hidden; aspect-ratio: 1; }
+        .gallery-item img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease; }
+        .gallery-item:hover img { transform: scale(1.08); }
+        .gallery-overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,0.7), transparent); opacity: 0; transition: var(--transition); }
+        .gallery-item:hover .gallery-overlay { opacity: 1; }
+        .booking { padding: 5rem 1.5rem; background: var(--dark-gray); }
+        .booking-form { max-width: 520px; margin: 0 auto; display: flex; flex-direction: column; gap: 1rem; }
+        .form-row { display: flex; flex-direction: column; gap: 1rem; }
+        .form-group { position: relative; }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 1rem 1.5rem;
+            background: var(--medium-gray);
+            border: 2px solid transparent;
+            border-radius: 50px;
+            color: var(--white);
+            font-family: 'Roboto', sans-serif;
+            font-size: 0.95rem;
+            transition: var(--transition);
+            outline: none;
+        }
+        .form-group textarea { border-radius: 20px; resize: none; height: 100px; }
+        .form-group input::placeholder, .form-group textarea::placeholder { color: var(--light-gray); }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--gold); }
+        .form-group select {
+            appearance: none; -webkit-appearance: none; cursor: pointer;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23888' d='M1 1l5 5 5-5'/%3E%3C/svg%3E");
+            background-repeat: no-repeat; background-position: right 1.2rem center;
+        }
+        .form-group select option { background: var(--dark-gray); color: var(--white); }
+        .form-group input[type="datetime-local"] { color-scheme: dark; }
+        .form-group input[type="datetime-local"]::-webkit-calendar-picker-indicator { filter: invert(0.7); cursor: pointer; }
+        .btn-submit { width: 100%; margin-top: 0.5rem; padding: 1.1rem 2rem; font-size: 1.05rem; position: relative; }
+        .btn-submit:disabled { opacity: 0.7; cursor: not-allowed; transform: none !important; }
+        .toast {
+            position: fixed;
+            bottom: 100px; left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background: var(--medium-gray);
+            border: 1px solid var(--gold);
+            border-radius: 50px;
+            padding: 1rem 2rem;
+            font-family: 'Oswald', sans-serif;
+            font-size: 0.95rem;
+            letter-spacing: 1px;
+            color: var(--white);
+            z-index: 9999;
+            opacity: 0;
+            transition: all 0.4s ease;
+            pointer-events: none;
+            text-align: center;
+            max-width: 90vw;
+        }
+        .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+        .toast.success { border-color: #4CAF50; color: #4CAF50; }
+        .toast.error { border-color: #f44336; color: #f44336; }
+        .whatsapp-float {
+            position: fixed;
+            bottom: 28px; right: 22px;
+            width: 60px; height: 60px;
+            background: var(--green-wa);
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            z-index: 9998;
+            box-shadow: 0 4px 20px rgba(37,211,102,0.45);
+            transition: var(--transition);
+            text-decoration: none;
+            cursor: pointer;
+        }
+        .whatsapp-float:hover { transform: scale(1.12); box-shadow: 0 6px 30px rgba(37,211,102,0.6); }
+        .whatsapp-float svg { width: 34px; height: 34px; fill: white; }
+        .whatsapp-float::before {
+            content: '';
+            position: absolute;
+            width: 100%; height: 100%;
+            border-radius: 50%;
+            background: var(--green-wa);
+            opacity: 0.4;
+            animation: waPulse 2.2s infinite;
+        }
+        @keyframes waPulse {
+            0%   { transform: scale(1);    opacity: 0.4; }
+            70%  { transform: scale(1.55); opacity: 0; }
+            100% { transform: scale(1.55); opacity: 0; }
+        }
+        .wa-tooltip {
+            position: absolute;
+            right: 72px;
+            background: var(--dark-gray);
+            color: var(--white);
+            font-size: 0.8rem;
+            font-family: 'Roboto', sans-serif;
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+            border: 1px solid var(--medium-gray);
+        }
+        .whatsapp-float:hover .wa-tooltip { opacity: 1; }
+ 
+        /* ═══════════════════════════════════════════
+           SECCIÓN LOCALIZACIÓN
+        ═══════════════════════════════════════════ */
+        .location {
+            padding: 5rem 1.5rem;
+            background: var(--black);
+        }
+ 
+        .location-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 2.5rem;
+        }
+ 
+        /* Tarjetas de info + mapa en columnas en desktop */
+        .location-body {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+ 
+        /* ── Tarjetas de datos ── */
+        .location-cards {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1rem;
+        }
+ 
+        .loc-card {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            padding: 1.4rem 1.5rem;
+            background: var(--dark-gray);
+            border-radius: 14px;
+            border: 1px solid rgba(229,168,53,0.12);
+            transition: var(--transition);
+        }
+ 
+        .loc-card:hover {
+            border-color: rgba(229,168,53,0.4);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+        }
+ 
+        .loc-icon {
+            width: 46px; height: 46px;
+            background: rgba(229,168,53,0.12);
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.3rem;
+            flex-shrink: 0;
+        }
+ 
+        .loc-text h4 {
+            font-family: 'Oswald', sans-serif;
+            font-size: 0.75rem;
+            letter-spacing: 2.5px;
+            text-transform: uppercase;
+            color: var(--gold);
+            margin-bottom: 0.25rem;
+        }
+ 
+        .loc-text p {
+            font-size: 0.92rem;
+            color: var(--white);
+            line-height: 1.5;
+        }
+ 
+        .loc-text a {
+            color: var(--white);
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+ 
+        .loc-text a:hover { color: var(--gold); }
+ 
+        /* ── Bloque del mapa ── */
+        .map-wrapper {
+            position: relative;
+            width: 100%;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 2px solid rgba(229,168,53,0.2);
+            box-shadow: 0 8px 40px rgba(0,0,0,0.5);
+            /* Ratio 16:9 para móvil, altura fija en desktop */
+            aspect-ratio: 16 / 9;
+            min-height: 260px;
+        }
+ 
+        .map-wrapper iframe {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            border: none;
+            display: block;
+            filter: grayscale(30%) contrast(1.05);
+        }
+ 
+        /* Botón "Cómo llegar" sobre el mapa */
+        .map-cta {
+            position: absolute;
+            bottom: 1rem; right: 1rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.7rem 1.3rem;
+            background: var(--gold);
+            color: var(--black);
+            font-family: 'Oswald', sans-serif;
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            border-radius: 50px;
+            text-decoration: none;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.4);
+            transition: var(--transition);
+            z-index: 2;
+        }
+ 
+        .map-cta:hover {
+            background: var(--gold-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 22px rgba(229,168,53,0.4);
+        }
+ 
+        .map-cta svg {
+            width: 16px; height: 16px;
+            fill: var(--black);
+            flex-shrink: 0;
+        }
+ 
+        /* ═══════════════════════════════════════════
+           RESPONSIVE LOCALIZACIÓN
+        ═══════════════════════════════════════════ */
+        @media (min-width: 600px) {
+            .location-cards {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+ 
+        @media (min-width: 900px) {
+            .location-body {
+                flex-direction: row;
+                align-items: stretch;
+            }
+            .location-cards {
+                flex-shrink: 0;
+                width: 300px;
+                grid-template-columns: 1fr;
+                align-content: start;
+            }
+            .map-wrapper {
+                flex: 1;
+                aspect-ratio: unset;
+                min-height: 380px;
+            }
+        }
+ 
+        footer {
+            padding: 3rem 1.5rem 5rem;
+            background: var(--black);
+            text-align: center;
+            border-top: 1px solid var(--medium-gray);
+        }
+        .footer-logo { font-family: 'Oswald', sans-serif; font-size: 1.5rem; letter-spacing: 3px; margin-bottom: 1.5rem; }
+        .footer-logo span { color: var(--gold); }
+        .social-links { display: flex; justify-content: center; gap: 1.5rem; margin-bottom: 1.5rem; }
+        .social-links a {
+            width: 45px; height: 45px;
+            background: var(--medium-gray);
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            color: var(--white);
+            text-decoration: none;
+            font-size: 1.2rem;
+            transition: var(--transition);
+        }
+        .social-links a:hover { background: var(--gold); color: var(--black); transform: translateY(-3px); }
+        .footer-info { color: var(--light-gray); font-size: 0.9rem; }
+        .footer-info p { margin: 0.35rem 0; }
+ 
+        @media (min-width: 600px) { .form-row { flex-direction: row; } .form-row .form-group { flex: 1; } }
+        @media (min-width: 768px) {
+            .nav-links { display: flex; }
+            .menu-toggle { display: none; }
+            .hero-logo { font-size: 5.5rem; letter-spacing: 10px; }
+            .hero-taglines p { font-size: 1.5rem; }
+            .section-title { font-size: 2.5rem; }
+            .services-grid { display: grid; grid-template-columns: repeat(2, 1fr); }
+            .gallery-grid { grid-template-columns: repeat(3, 1fr); }
+        }
+        @media (min-width: 1024px) {
+            .hero-logo { font-size: 6.5rem; letter-spacing: 14px; }
+            .gallery-grid { grid-template-columns: repeat(4, 1fr); }
+            .gallery-item:nth-child(1) { grid-column: span 2; grid-row: span 2; }
+        }
+        .reveal { opacity: 0; transform: translateY(30px); transition: all 0.75s ease; }
+        .reveal.active { opacity: 1; transform: translateY(0); }
+        .spinner {
+            display: inline-block;
+            width: 18px; height: 18px;
+            border: 2px solid rgba(0,0,0,0.3);
+            border-top-color: var(--black);
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+            vertical-align: middle;
+            margin-right: 8px;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+ 
+<header id="header">
+    <nav>
+        <a href="#" class="logo">BARBER<span>.</span></a>
+        <ul class="nav-links">
+            <li><a href="#servicios">Servicios</a></li>
+            <li><a href="#trabajos">Trabajos</a></li>
+            <li><a href="#reservar">Reservar</a></li>
+            <li><a href="#localizacion">Cómo llegar</a></li>
+            <li><a href="#contacto">Contacto</a></li>
+        </ul>
+        <div class="lang-switch">
+            <a href="#" class="active">ES</a>
+            <a href="#">EN</a>
+        </div>
+        <div class="menu-toggle" id="menuToggle">
+            <span></span><span></span><span></span>
+        </div>
+    </nav>
+</header>
+ 
+<div class="mobile-menu" id="mobileMenu">
+    <a href="#servicios">Servicios</a>
+    <a href="#trabajos">Trabajos</a>
+    <a href="#reservar">Reservar</a>
+    <a href="#localizacion">Cómo llegar</a>
+    <a href="#contacto">Contacto</a>
+</div>
+ 
+<section class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-content">
+        <h1 class="hero-logo">BARBER<span>.</span></h1>
+        <div class="hero-taglines">
+            <p>Cortamos</p>
+            <p>Afeitamos</p>
+            <p>Servimos</p>
+        </div>
+        <a href="#reservar" class="cta-button">Reservar Cita</a>
+    </div>
+</section>
+ 
+<section class="services" id="servicios">
+    <h2 class="section-title reveal">Servicios</h2>
+    <div class="services-grid">
+        <div class="service-card reveal">
+            <div class="service-info"><div class="service-icon">✂️</div><span class="service-name">Corte Clásico</span></div>
+            <div class="service-details"><div class="service-price">18€</div><p class="service-time">45 min</p></div>
+        </div>
+        <div class="service-card reveal">
+            <div class="service-info"><div class="service-icon">💈</div><span class="service-name">Corte + Barba</span></div>
+            <div class="service-details"><div class="service-price">25€</div><p class="service-time">60 min</p></div>
+        </div>
+        <div class="service-card reveal">
+            <div class="service-info"><div class="service-icon">🪒</div><span class="service-name">Afeitado Clásico</span></div>
+            <div class="service-details"><div class="service-price">12€</div><p class="service-time">30 min</p></div>
+        </div>
+        <div class="service-card reveal">
+            <div class="service-info"><div class="service-icon">🧴</div><span class="service-name">Tratamiento Barba</span></div>
+            <div class="service-details"><div class="service-price">14€</div><p class="service-time">25 min</p></div>
+        </div>
+        <div class="service-card reveal">
+            <div class="service-info"><div class="service-icon">👑</div><span class="service-name">Pack Premium</span></div>
+            <div class="service-details"><div class="service-price">35€</div><p class="service-time">90 min</p></div>
+        </div>
+        <div class="service-card reveal">
+            <div class="service-info"><div class="service-icon">🎨</div><span class="service-name">Diseño Degradado</span></div>
+            <div class="service-details"><div class="service-price">22€</div><p class="service-time">50 min</p></div>
+        </div>
+    </div>
+</section>
+ 
+<section class="gallery" id="trabajos">
+    <h2 class="section-title reveal">Nuestros Trabajos</h2>
+    <div class="gallery-grid">
+        <div class="gallery-item reveal">
+            <img src="https://images.unsplash.com/photo-1599351431202-1e0f0137899a?w=600&q=80" alt="Trabajo 1" loading="lazy">
+            <div class="gallery-overlay"></div>
+        </div>
+        <div class="gallery-item reveal">
+            <img src="https://images.unsplash.com/photo-1503951914875-452162b0f3f1?w=600&q=80" alt="Trabajo 2" loading="lazy">
+            <div class="gallery-overlay"></div>
+        </div>
+        <div class="gallery-item reveal">
+            <img src="https://images.unsplash.com/photo-1621605815971-fbc98d665033?w=600&q=80" alt="Trabajo 3" loading="lazy">
+            <div class="gallery-overlay"></div>
+        </div>
+        <div class="gallery-item reveal">
+            <img src="https://images.unsplash.com/photo-1622286342621-4bd786c2447c?w=600&q=80" alt="Trabajo 4" loading="lazy">
+            <div class="gallery-overlay"></div>
+        </div>
+    </div>
+</section>
+ 
+<section class="booking" id="reservar">
+    <h2 class="section-title reveal">Reservar Cita</h2>
+    <form class="booking-form" id="bookingForm" novalidate>
+        <div class="form-row">
+            <div class="form-group reveal">
+                <input type="text" id="nombre" name="nombre" placeholder="Tu nombre *" required autocomplete="name">
+            </div>
+            <div class="form-group reveal">
+                <input type="tel" id="telefono" name="telefono" placeholder="Teléfono *" required autocomplete="tel">
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group reveal">
+                <select id="servicio" name="servicio" required>
+                    <option value="" disabled selected>Servicio *</option>
+                    <option value="Corte Clásico – 18€ (45 min)">✂️ Corte Clásico – 18€</option>
+                    <option value="Corte + Barba – 25€ (60 min)">💈 Corte + Barba – 25€</option>
+                    <option value="Afeitado Clásico – 12€ (30 min)">🪒 Afeitado – 12€</option>
+                    <option value="Tratamiento Barba – 14€ (25 min)">🧴 Tratamiento Barba – 14€</option>
+                    <option value="Pack Premium – 35€ (90 min)">👑 Pack Premium – 35€</option>
+                    <option value="Diseño Degradado – 22€ (50 min)">🎨 Degradado – 22€</option>
+                </select>
+            </div>
+            <div class="form-group reveal">
+                <select id="barbero" name="barbero" required>
+                    <option value="" disabled selected>Barbero *</option>
+                    <option value="Carlos">Carlos</option>
+                    <option value="Miguel">Miguel</option>
+                    <option value="Alex">Alex</option>
+                    <option value="Sin preferencia">Sin preferencia</option>
+                </select>
+            </div>
+        </div>
+        <div class="form-group reveal">
+            <input type="datetime-local" id="fecha" name="fecha" required>
+        </div>
+        <div class="form-group reveal">
+            <textarea id="mensaje" name="mensaje" placeholder="Algo que deba saber el barbero… (opcional)"></textarea>
+        </div>
+        <button type="submit" class="cta-button btn-submit reveal" id="submitBtn">
+            Confirmar Reserva
+        </button>
+        <p style="text-align:center; font-size:0.8rem; color: var(--light-gray); margin-top: 0.5rem;">
+            También puedes reservar por
+            <a href="#" id="waFormLink" style="color:var(--green-wa); text-decoration:none; font-weight:500;">WhatsApp</a>
+        </p>
+    </form>
+</section>
+ 
+<!-- ═══════════════════════════════════════════════════════
+     SECCIÓN LOCALIZACIÓN — NUEVA
+═══════════════════════════════════════════════════════ -->
+<section class="location" id="localizacion">
+    <div class="location-inner">
+ 
+        <h2 class="section-title reveal">Cómo Localizarnos</h2>
+ 
+        <div class="location-body">
+ 
+            <!-- Tarjetas de información -->
+            <div class="location-cards">
+ 
+                <div class="loc-card reveal">
+                    <div class="loc-icon">📍</div>
+                    <div class="loc-text">
+                        <h4>Dirección</h4>
+                        <p>Calle Principal 123<br> Santa Cruz de Tenerife, España</p>
+                    </div>
+                </div>
+ 
+                <div class="loc-card reveal">
+                    <div class="loc-icon">⏰</div>
+                    <div class="loc-text">
+                        <h4>Horario</h4>
+                        <p>Lun – Vie: 10:00 – 21:00<br>Sábado: 10:00 – 20:00<br>Domingo: Cerrado</p>
+                    </div>
+                </div>
+ 
+                <div class="loc-card reveal">
+                    <div class="loc-icon">📞</div>
+                    <div class="loc-text">
+                        <h4>Teléfono</h4>
+                        <p><a href="tel:+34609157733">+34 609 15 77 33</a></p>
+                    </div>
+                </div>
+ 
+                <div class="loc-card reveal">
+                    <div class="loc-icon">🚇</div>
+                    <div class="loc-text">
+                        <h4>Cómo llegar</h4>
+                        <p>Guagua 473<br>Parking público a 100m</p>
+                    </div>
+                </div>
+ 
+            </div>
+ 
+            <!-- Mapa de Google Maps -->
+            <div class="map-wrapper reveal">
+                <!--
+                    El enlace  apunta a tu ubicación.
+                    Usamos el embed de Google Maps con ese mismo lugar vía la URL de embed estándar.
+                    Si quieres una clave API, sustituye el src por:
+                    https://www.google.com/maps/embed/v1/place?key=TU_API_KEY&q=TU_DIRECCIÓN
+                -->
+                <iframe
+                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3213.994111122032!2d-16.8280077!3d28.2023144!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0xc6a8dc747f85c79%3A0x92591af17d0c4800!2sPeluqueria%20Fernando!5e1!3m2!1ses!2ses!4v1780864113459!5m2!1ses!2ses" width="600" height="450"
+                    allowfullscreen=""
+                    loading="lazy"e
+                    referrerpolicy="no-referrer-when-downgrade"
+                    title="Localización BARBER."
+                ></iframe>
+ 
+                <!-- Botón "Cómo llegar" que abre Google Maps en el móvil -->
+                <a
+                    class="map-cta"
+                    href="https://maps.app.goo.gl/WoRfkovmk68SkhT59"
+                    target="_blank"
+                    rel="noopener"
+                    aria-label="Abrir en Google Maps"
+                >
+                    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+                    </svg>
+                    Cómo llegar
+                </a>
+            </div>
+ 
+        </div>
+    </div>
+</section>
+<!-- ════════════════════════════════════════════ FIN LOCALIZACIÓN -->
+ 
+<footer id="contacto">
+    <div class="footer-logo">BARBER<span>.</span></div>
+    <div class="social-links">
+        <a href="https://www.instagram.com/dsgzm/" target="_blank" rel="noopener" title="Instagram">📷</a>
+        <a href="https://www.facebook.com" target="_blank" rel="noopener" title="Facebook">📘</a>
+        <a id="footerWaBtn" href="https://wa.me/34609157733?text=Hola%21%20Me%20gustar%C3%ADa%20reservar%20una%20cita%20en%20BARBER.%20%F0%9F%92%88%20%C2%BFPod%C3%A9is%20ayudarme%3F" target="_blank" rel="noopener" title="WhatsApp">💬</a>
+    </div>
+    <div class="footer-info">
+        <p>📍 Calle Principal 123, Madrid</p>
+        <p>📞 <a href="tel:+34609157733" style="color:var(--light-gray); text-decoration:none;">+34 609 15 77 33</a></p>
+        <p>⏰ Lun – Sáb: 10:00 – 21:00</p>
+    </div>
+</footer>
+ 
+<div class="toast" id="toast"></div>
+ 
+<a class="whatsapp-float" id="waFloat"
+   href="https://wa.me/34609157733?text=Hola%21%20Me%20gustar%C3%ADa%20reservar%20una%20cita%20en%20BARBER.%20%F0%9F%92%88%20%C2%BFPod%C3%A9is%20ayudarme%3F"
+   target="_blank" rel="noopener" aria-label="Contactar por WhatsApp">
+    <span class="wa-tooltip">Reservar por WhatsApp</span>
+    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/>
+    </svg>
+</a>
+ 
+<script>
+const WA_NUMERO = "34609157733";
+ 
+function buildWaURL(datos) {
+    var nombre   = (datos && datos.nombre)   ? datos.nombre   : '';
+    var servicio = (datos && datos.servicio) ? datos.servicio : '';
+    var barbero  = (datos && datos.barbero)  ? datos.barbero  : '';
+    var fecha    = (datos && datos.fecha)    ? datos.fecha    : '';
+    var msg;
+    if (nombre || servicio) {
+        msg = "Hola! Quiero reservar una cita 💈\n\n"
+            + "👤 Nombre: "   + nombre   + "\n"
+            + "✂️ Servicio: " + servicio + "\n"
+            + "💇 Barbero: "  + (barbero || 'Sin preferencia') + "\n"
+            + "📅 Fecha: "    + fecha    + "\n\n"
+            + "¿Tenéis disponibilidad?";
+    } else {
+        msg = "Hola! Me gustaría reservar una cita en BARBER. 💈 ¿Podéis ayudarme?";
+    }
+    return "https://wa.me/" + WA_NUMERO + "?text=" + encodeURIComponent(msg);
+}
+ 
+document.getElementById('waFloat').href = buildWaURL();
+ 
+function showToast(msg, tipo, duracion) {
+    tipo     = tipo     || 'info';
+    duracion = duracion || 4500;
+    var t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = 'toast show ' + tipo;
+    clearTimeout(t._timer);
+    t._timer = setTimeout(function() { t.className = 'toast'; }, duracion);
+}
+ 
+function formatFecha(dtString) {
+    if (!dtString) return '';
+    return new Date(dtString).toLocaleString('es-ES', {
+        weekday: 'long', year: 'numeric', month: 'long',
+        day: 'numeric', hour: '2-digit', minute: '2-digit'
+    });
+}
+ 
+var fechaInput = document.getElementById('fecha');
+var ahora = new Date();
+ahora.setMinutes(ahora.getMinutes() - ahora.getTimezoneOffset());
+fechaInput.min = ahora.toISOString().slice(0, 16);
+ 
+document.getElementById('waFormLink').addEventListener('click', function(e) {
+    e.preventDefault();
+    var url = buildWaURL({
+        nombre:   document.getElementById('nombre').value.trim(),
+        servicio: document.getElementById('servicio').value,
+        barbero:  document.getElementById('barbero').value,
+        fecha:    formatFecha(document.getElementById('fecha').value)
+    });
+    window.open(url, '_blank', 'noopener');
+});
+ 
+document.getElementById('bookingForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    var nombre   = document.getElementById('nombre').value.trim();
+    var telefono = document.getElementById('telefono').value.trim();
+    var servicio = document.getElementById('servicio').value;
+    var barbero  = document.getElementById('barbero').value;
+    var fechaVal = document.getElementById('fecha').value;
+    var mensaje  = document.getElementById('mensaje').value.trim();
+ 
+    if (!nombre)   { showToast('Escribe tu nombre.', 'error'); return; }
+    if (!telefono) { showToast('Escribe tu teléfono.', 'error'); return; }
+    if (!servicio) { showToast('Elige un servicio.', 'error'); return; }
+    if (!barbero)  { showToast('Elige un barbero.', 'error'); return; }
+    if (!fechaVal) { showToast('Selecciona fecha y hora.', 'error'); return; }
+ 
+    var fechaLegible = formatFecha(fechaVal);
+    var msgCompleto = "Hola! Quiero reservar una cita 💈\n\n"
+        + "👤 Nombre: "    + nombre        + "\n"
+        + "📞 Teléfono: "  + telefono      + "\n"
+        + "✂️ Servicio: "  + servicio      + "\n"
+        + "💇 Barbero: "   + barbero       + "\n"
+        + "📅 Fecha: "     + fechaLegible  + "\n"
+        + (mensaje ? "\n💬 Nota: " + mensaje : "")
+        + "\n\n¿Podéis confirmar la disponibilidad?";
+ 
+    var url = "https://wa.me/" + WA_NUMERO + "?text=" + encodeURIComponent(msgCompleto);
+    window.open(url, '_blank', 'noopener');
+    showToast('¡Abriendo WhatsApp! Envía el mensaje para confirmar. ✅', 'success', 6000);
+});
+ 
+var menuToggle = document.getElementById('menuToggle');
+var mobileMenu = document.getElementById('mobileMenu');
+ 
+menuToggle.addEventListener('click', function() {
+    var abierto = mobileMenu.classList.toggle('active');
+    menuToggle.classList.toggle('active');
+    document.body.style.overflow = abierto ? 'hidden' : '';
+});
+ 
+mobileMenu.querySelectorAll('a').forEach(function(link) {
+    link.addEventListener('click', function() {
+        menuToggle.classList.remove('active');
+        mobileMenu.classList.remove('active');
+        document.body.style.overflow = '';
+    });
+});
+ 
+window.addEventListener('scroll', function() {
+    document.getElementById('header').classList.toggle('scrolled', window.scrollY > 50);
+}, { passive: true });
+ 
+var reveals = document.querySelectorAll('.reveal');
+function revealOnScroll() {
+    reveals.forEach(function(el) {
+        if (el.getBoundingClientRect().top < window.innerHeight - 130) {
+            el.classList.add('active');
+        }
+    });
+}
+window.addEventListener('scroll', revealOnScroll, { passive: true });
+revealOnScroll();
+</script>
+ 
+</body>
+</html>
+ 
